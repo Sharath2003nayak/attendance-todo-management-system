@@ -9,7 +9,7 @@ target/
 .classpath
 .factorypath
 .project
-.settings
+.settingsSgit push -u origin main
 .springBeans
 .sts4-cache
 
