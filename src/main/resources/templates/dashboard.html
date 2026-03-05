@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+               background-color: #f8f9fa;
+               font-family: 'Segoe UI', 'Roboto', sans-serif;
+           }
+
+        .navbar {
+            background-color: #1f2937;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+        }
+
+        .navbar-brand {
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .card {
+            border: none;
+            border-radius: 0.75rem;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+            transition: transform 0.2s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+        }
+
+        .bg-present {
+            background-color: #e0f7f1;
+            color: #087f5b;
+        }
+
+        .bg-absent {
+            background-color: #fdecea;
+            color: #c92a2a;
+        }
+
+        .bg-projects {
+            background-color: #e8f0fe;
+            color: #1c64f2;
+        }
+
+        .bg-leaves {
+            background-color: #fff9db;
+            color: #e67700;
+        }
+
+        .bg-approved {
+            background-color: #e3fafc;
+            color: #0b7285;
+        }
+
+        .bg-rejected {
+            background-color: #f1f3f5;
+            color: #495057;
+        }
+
+        .card-title {
+            font-size: 1rem;
+            font-weight: 500;
+        }
+
+        .card-text {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        h4, h5 {
+            font-weight: 600;
+        }
+
+        .table thead {
+            background-color: #212529;
+            color: white;
+        }
+
+        .btn-outline-light {
+            border-radius: 20px;
+        }
+
+        .card-header {
+            font-weight: 500;
+            font-size: 1.05rem;
+        }
+
+        .table td, .table th {
+            vertical-align: middle;
+        }
+    </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-expand-lg navbar-dark">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="/">Admin Dashboard</a>
+        <div class="d-flex ms-auto">
+            <a class="btn btn-outline-light btn-sm" href="/logout">Logout</a>
+        </div>
+    </div>
+</nav>
+
+<div class="container mt-4">
+    <h4 class="mb-4">Welcome, <span class="text-primary">HR Admin</span></h4>
+
+    <!-- Cards Section -->
+    <div class="row g-3">
+
+        <div class="col-md-4">
+            <a href="/attendance/present" class="text-decoration-none">
+                <div class="card bg-present">
+                    <div class="card-body">
+                        <h6 class="card-title">Present Today</h6>
+                        <p class="card-text" th:text="${presentCount}">0</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-md-4">
+            <a href="/attendance/absent" class="text-decoration-none">
+                <div class="card bg-absent">
+                    <div class="card-body">
+                        <h6 class="card-title">Absent Today</h6>
+                        <p class="card-text" th:text="${absentCount}">0</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-md-4">
+            <a href="/projects" class="text-decoration-none">
+                <div class="card bg-projects">
+                    <div class="card-body">
+                        <h6 class="card-title">Total Projects</h6>
+                        <p class="card-text" th:text="${projectCount}">0</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-md-4">
+            <a href="/leaves/pending" class="text-decoration-none">
+                <div class="card bg-leaves">
+                    <div class="card-body">
+                        <h6 class="card-title">Leave Requests</h6>
+                        <p class="card-text" th:text="${leaveRequested}">0</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-md-4">
+            <a href="/leaves/approved" class="text-decoration-none">
+                <div class="card bg-approved">
+                    <div class="card-body">
+                        <h6 class="card-title">Approved Leaves</h6>
+                        <p class="card-text" th:text="${approvedLeaves}">0</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-md-4">
+            <a href="/leaves/rejected" class="text-decoration-none">
+                <div class="card bg-rejected">
+                    <div class="card-body">
+                        <h6 class="card-title">Rejected Leaves</h6>
+                        <p class="card-text" th:text="${rejectedLeaves}">0</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <!-- Pending Leave Requests Table -->
+    <div class="row mt-5">
+        <div class="col-12">
+            <div class="card border-warning">
+                <div class="card-header bg-leaves text-dark">
+                    Pending Leave Requests
+                </div>
+                <div class="card-body">
+                    <table class="table table-bordered table-striped">
+                        <thead>
+                        <tr>
+                            <th>Employee</th>
+                            <th>From</th>
+                            <th>To</th>
+                            <th>Reason</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="leave : ${pendingLeaves}">
+                            <td th:text="${leave.username}">Username</td>
+                            <td th:text="${leave.startDate}">2025-07-01</td>
+                            <td th:text="${leave.endDate}">2025-07-02</td>
+                            <td th:text="${leave.reason}">Reason</td>
+                            <td><span class="text-warning fw-bold">Pending</span></td>
+                            <td>
+                                <form th:action="@{/leave/approve}" method="post" class="d-inline">
+                                    <input type="hidden" name="leaveId" th:value="${leave.id}" />
+                                    <button type="submit" class="btn btn-success btn-sm">Approve</button>
+                                </form>
+                                <form th:action="@{/leave/reject}" method="post" class="d-inline">
+                                    <input type="hidden" name="leaveId" th:value="${leave.id}" />
+                                    <button type="submit" class="btn btn-danger btn-sm">Reject</button>
+                                </form>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(pendingLeaves)}">
+                            <td colspan="6" class="text-center text-muted">No pending leave requests.</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Attendance Table -->
+    <div class="row mt-5">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title mb-3">Today's Attendance Records</h5>
+                    <table class="table table-sm table-bordered table-striped">
+                        <thead>
+                        <tr>
+                            <th>Username</th>
+                            <th>Status</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="record : ${attendanceList}">
+                            <td th:text="${record.username}">Username</td>
+                            <td>
+                                <span th:if="${record.present}" class="text-success fw-semibold">Present</span>
+                                <span th:if="${!record.present}" class="text-danger fw-semibold">Absent</span>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(attendanceList)}">
+                            <td colspan="2" class="text-center text-muted">No attendance records for today</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+</body>
+</html>

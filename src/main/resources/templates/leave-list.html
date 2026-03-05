@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${title}">Leave Requests</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="/dashboard">Admin Dashboard</a>
+        <div class="d-flex ms-auto">
+            <a class="btn btn-outline-light btn-sm" href="/logout">Logout</a>
+        </div>
+    </div>
+</nav>
+
+<div class="container mt-4">
+    <h4 class="mb-4" th:text="${title}">Leave Requests</h4>
+    <a href="/dashboard" class="btn btn-secondary mb-3">← Back to Dashboard</a>
+
+    <div class="card">
+        <div class="card-body">
+            <table class="table table-bordered table-striped">
+                <thead class="table-dark">
+                <tr>
+                    <th>Employee</th>
+                    <th>From</th>
+                    <th>To</th>
+                    <th>Reason</th>
+                    <th>Status</th>
+                    <th th:if="${title == 'Pending Leave Requests'}">Action</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="leave : ${leaveList}">
+                    <td th:text="${leave.username}"></td>
+                    <td th:text="${leave.startDate}"></td>
+                    <td th:text="${leave.endDate}"></td>
+                    <td th:text="${leave.reason}"></td>
+                    <td>
+                        <span th:if="${leave.status == 'APPROVED'}" class="text-success fw-bold">Approved</span>
+                        <span th:if="${leave.status == 'REJECTED'}" class="text-danger fw-bold">Rejected</span>
+                        <span th:if="${leave.status == 'PENDING'}" class="text-warning fw-bold">Pending</span>
+                    </td>
+                    <td th:if="${title == 'Pending Leave Requests'}">
+                        <form th:action="@{/leave/approve}" method="post" class="d-inline">
+                            <input type="hidden" name="leaveId" th:value="${leave.id}" />
+                            <button type="submit" class="btn btn-success btn-sm">Approve</button>
+                        </form>
+                        <form th:action="@{/leave/reject}" method="post" class="d-inline">
+                            <input type="hidden" name="leaveId" th:value="${leave.id}" />
+                            <button type="submit" class="btn btn-danger btn-sm">Reject</button>
+                        </form>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(leaveList)}">
+                    <td th:colspan="${title == 'Pending Leave Requests' ? 6 : 5}" class="text-center text-muted">
+                        No leave requests found.
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>
